@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste de compatibilidade — RESOLVE.AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b14;color:#f4f4fa;font-family:Arial,sans-serif;padding:24px;min-height:100vh}
+main{max-width:620px;margin:30px auto;background:#121625;border:1px solid #292e43;border-radius:18px;padding:24px}
+.logo{font-weight:800;letter-spacing:1px;font-size:20px}.logo span{color:#8b5cf6}
+h1{font-size:25px;margin:28px 0 10px}
+p{color:#b7bbce;line-height:1.5}
+button{background:#8b5cf6;color:white;border:0;border-radius:10px;padding:14px 18px;font-weight:bold;font-size:16px;width:100%;margin:16px 0;cursor:pointer}
+#result{padding:16px;border-radius:12px;background:#090d18;border:1px solid #343a50;white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere}
+.small{font-size:13px;color:#9298ad}
+</style>
+</head>
+<body>
+<main>
+<div class="logo">RESOLVE<span>.AI</span></div>
+<h1>Teste de compatibilidade</h1>
+<p>Vamos verificar se este navegador consegue usar WebGPU para executar uma IA diretamente no celular.</p>
+<button id="test">Testar meu aparelho</button>
+<div id="result">Toque no botão para começar o teste.</div>
+<p class="small">Este teste não instala nada, não envia dados e não baixa o modelo de IA.</p>
+</main>
+<script>
+const btn=document.getElementById('test');
+const out=document.getElementById('result');
+btn.addEventListener('click',async()=>{
+ btn.disabled=true; btn.textContent='Verificando...';
+ let lines=[];
+ lines.push('Navegador: '+navigator.userAgent);
+ lines.push('WebGPU disponível: '+(!!navigator.gpu?'SIM':'NÃO'));
+ if(navigator.gpu){
+  try{
+   const adapter=await navigator.gpu.requestAdapter();
+   lines.push('Adaptador gráfico: '+(adapter?'encontrado':'não encontrado'));
+   if(adapter){
+    const info=adapter.info||{};
+    if(info.vendor) lines.push('Fabricante gráfico: '+info.vendor);
+    if(info.architecture) lines.push('Arquitetura: '+info.architecture);
+    if(info.device) lines.push('Dispositivo gráfico: '+info.device);
+    if(info.description) lines.push('Descrição: '+info.description);
+    lines.push('');
+    lines.push('Resultado: seu navegador encontrou um adaptador WebGPU. Podemos tentar carregar um modelo local compatível.');
+   }else{
+    lines.push('');
+    lines.push('Resultado: WebGPU existe, mas não foi possível obter um adaptador gráfico.');
+   }
+  }catch(e){
+   lines.push('Erro ao consultar WebGPU: '+e.message);
+  }
+ }else{
+  lines.push('');
+  lines.push('Resultado: este navegador não oferece WebGPU agora. A IA local pelo WebLLM não poderá iniciar nele neste momento.');
+ }
+ out.textContent=lines.join('\n');
+ btn.disabled=false; btn.textContent='Testar novamente';
+});
+</script>
+</body>
+</html>
