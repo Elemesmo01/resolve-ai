@@ -1,155 +1,224 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RESOLVE.AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RESOLVE.AI – Menos complicação. Mais solução.</title>
+<meta name="theme-color" content="#0B0A14">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#090b14;color:#f5f5f5;font-family:Inter,Arial,sans-serif}
-header{padding:25px 8%;border-bottom:1px solid #25283a}
-.logo{font-size:25px;font-weight:800;letter-spacing:1px}
-.logo span{color:#8b5cf6}
-.hero{padding:65px 8% 35px;text-align:center}
-.hero h1{font-size:clamp(34px,7vw,58px);margin:0 0 15px}
-.hero h1 span{color:#8b5cf6}
-.hero p{color:#a8aabd;font-size:17px}
-main{max-width:1050px;margin:auto;padding:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{background:#121625;border:1px solid #292e43;border-radius:15px;padding:22px}
-.card h3{margin:8px 0}
-.card p{color:#a8aabd;line-height:1.5;font-size:14px}
-.icon{font-size:27px}
-button{background:#8b5cf6;color:white;border:0;padding:12px 17px;border-radius:9px;font-weight:bold;cursor:pointer}
-button:hover{background:#7544df}
-.card button{width:100%;margin-top:12px}
-#workspace{display:none;margin:25px 0;background:#121625;border:1px solid #34304f;padding:24px;border-radius:15px}
-input,textarea{width:100%;background:#090d18;color:white;border:1px solid #353a50;border-radius:8px;padding:13px;margin:9px 0 17px;font:inherit}
-textarea{min-height:110px;resize:vertical}
-label{color:#c6c7d4;font-size:14px}
-.actions{display:flex;gap:10px;flex-wrap:wrap}
-.secondary{background:#292e43}
-footer{text-align:center;padding:35px;color:#777b91;font-size:13px}
+:root{
+  --bg:#0B0A14; --panel:#14122A; --panel2:#1C1936; --line:#2A2650;
+  --roxo:#8B5CF6; --ciano:#22D3EE; --txt:#FFFFFF; --mut:#A9A6C8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--ciano);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px;min-height:100%;display:flex;flex-direction:column}
+header{padding:28px 0 20px}
+.logo{font-size:2rem;font-weight:800;letter-spacing:-.02em}
+.logo b{color:var(--roxo)} .logo i{font-style:normal;color:var(--ciano)}
+.slogan{color:var(--mut);margin-top:4px}
+
+/* estado da IA */
+.ia{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:20px}
+.ia-top{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.ia-status{font-size:.92rem;color:var(--mut)}
+.ia-status strong{color:var(--txt)}
+.btn{background:var(--roxo);color:#fff;padding:10px 18px;border-radius:10px;font-weight:600}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sec{background:var(--panel2);border:1px solid var(--line)}
+.bar{height:8px;background:var(--panel2);border-radius:99px;margin-top:12px;overflow:hidden;display:none}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,var(--roxo),var(--ciano));transition:width .3s}
+.ia small{display:block;margin-top:10px;color:var(--mut);font-size:.8rem}
+
+/* cards */
+h2{font-size:1.05rem;margin-bottom:12px}
+.grid{display:grid;gap:10px}
+.card{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;transition:border-color .15s,background .15s}
+.card:hover{border-color:var(--roxo);background:var(--panel2)}
+.card .ic{font-size:1.6rem;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--panel2);flex:none}
+.card strong{display:block}
+.card span{color:var(--mut);font-size:.9rem}
+
+/* chat */
+#chat{display:none;flex-direction:column;flex:1}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top .t{font-weight:700}
+.top .d{color:var(--mut);font-size:.85rem}
+.msgs{flex:1;display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:200px;max-height:55vh;padding:4px 2px 10px}
+.m{max-width:88%;padding:10px 14px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+.m.u{align-self:flex-end;background:var(--roxo)}
+.m.a{align-self:flex-start;background:var(--panel);border:1px solid var(--line)}
+.m.sys{align-self:center;color:var(--mut);font-size:.88rem;text-align:center;background:none}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.ex button{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:.85rem;color:var(--ciano)}
+.form{display:flex;gap:8px;align-items:flex-end;position:sticky;bottom:0;background:var(--bg);padding-top:8px}
+textarea{flex:1;resize:none;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;max-height:140px}
+textarea::placeholder{color:var(--mut)}
+footer{margin-top:auto;padding-top:28px;color:var(--mut);font-size:.78rem;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="logo">RESOLVE<span>.AI</span></div></header>
+<div class="wrap">
+  <header>
+    <div class="logo">RESOLVE<b>.</b><i>AI</i></div>
+    <p class="slogan">Menos complicação. Mais solução.</p>
+  </header>
 
-<section class="hero">
-<h1>Menos complicação.<br><span>Mais solução.</span></h1>
-<p>Ferramentas inteligentes para facilitar seu dia.</p>
-</section>
+  <section class="ia" aria-live="polite">
+    <div class="ia-top">
+      <div class="ia-status" id="status">A inteligência artificial roda no seu aparelho, <strong>sem custo por mensagem</strong>.</div>
+      <button class="btn" id="load">Ativar a IA</button>
+    </div>
+    <div class="bar" id="bar"><div id="fill"></div></div>
+    <small id="hint">Na primeira vez é preciso baixar o modelo (cerca de 1 GB). Use Wi-Fi. Nas próximas vezes ele abre mais rápido.</small>
+  </section>
 
-<main>
-<h2>Escolha seu assistente</h2>
-<div class="grid">
-<div class="card">
-<div class="icon">📅</div><h3>Organizador inteligente</h3>
-<p>Organize seus estudos, tarefas e compromissos.</p>
-<button onclick="openTool('organizador')">Começar</button>
-</div>
-<div class="card">
-<div class="icon">💬</div><h3>Respostas inteligentes</h3>
-<p>Encontre maneiras melhores de responder mensagens.</p>
-<button onclick="openTool('respostas')">Começar</button>
-</div>
-<div class="card">
-<div class="icon">🧠</div><h3>Explicador de assuntos</h3>
-<p>Entenda assuntos difíceis de forma simples.</p>
-<button onclick="openTool('explicador')">Começar</button>
-</div>
-<div class="card">
-<div class="icon">💡</div><h3>Gerador de ideias</h3>
-<p>Encontre ideias para projetos e novos objetivos.</p>
-<button onclick="openTool('ideias')">Começar</button>
-</div>
-<div class="card">
-<div class="icon">🎯</div><h3>Decisor de tarefas</h3>
-<p>Descubra o que merece sua atenção primeiro.</p>
-<button onclick="openTool('decisor')">Começar</button>
-</div>
+  <main id="home">
+    <h2>O que você quer resolver hoje?</h2>
+    <div class="grid" id="cards"></div>
+  </main>
+
+  <section id="chat">
+    <div class="top">
+      <button class="btn sec" id="back" aria-label="Voltar">←</button>
+      <div><div class="t" id="ct"></div><div class="d" id="cd"></div></div>
+    </div>
+    <div class="msgs" id="msgs"></div>
+    <div class="ex" id="ex"></div>
+    <div class="form">
+      <textarea id="inp" rows="1" placeholder="Escreva aqui…"></textarea>
+      <button class="btn" id="send">Enviar</button>
+    </div>
+  </section>
+
+  <footer>RESOLVE.AI · A IA pode errar. Confira informações importantes.</footer>
 </div>
 
-<section id="workspace">
-<h2 id="toolTitle">Assistente</h2>
-<p id="toolDescription" style="color:#a8aabd"></p>
-<label for="details">Conte o que você precisa:</label>
-<textarea id="details" placeholder="Escreva aqui..."></textarea>
-<div class="actions">
-<button onclick="generate()">Gerar meu comando</button>
-<button class="secondary" onclick="closeTool()">Fechar</button>
-</div>
-<div id="resultArea" style="display:none;margin-top:22px">
-<h3>Seu comando está pronto!</h3>
-<textarea id="result" readonly></textarea>
-<button onclick="copyPrompt()">Copiar comando</button>
-<p style="color:#a8aabd;font-size:13px">Cole esse comando em uma ferramenta de IA para receber sua resposta.</p>
-</div>
-</section>
-</main>
+<script type="module">
+import * as webllm from "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm";
 
-<footer>RESOLVE.AI © 2026 · Menos complicação. Mais solução.</footer>
+const MODEL = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
+const BASE = "Você é um assistente do RESOLVE.AI. Responda sempre em português do Brasil, de forma curta, clara e prática, sem enrolação. ";
 
-<script>
-const tools={
-organizador:{
-title:"Organizador inteligente",
-description:"Conte quais tarefas você precisa organizar.",
-prompt:"Organize minhas tarefas em um planejamento simples e realista. Divida por prioridade, estime o tempo necessário e monte uma ordem de execução. Minhas tarefas:"
-},
-respostas:{
-title:"Respostas inteligentes",
-description:"Cole a mensagem que você precisa responder e explique o contexto.",
-prompt:"Ajude-me a responder à seguinte mensagem. Crie uma resposta natural, clara e adequada ao contexto. Evite parecer robótico. Mensagem e contexto:"
-},
-explicador:{
-title:"Explicador de assuntos",
-description:"Escreva o assunto que deseja entender.",
-prompt:"Explique o assunto abaixo usando palavras simples, exemplos do cotidiano e etapas organizadas. No final, faça três perguntas para testar meu entendimento. Assunto:"
-},
-ideias:{
-title:"Gerador de ideias",
-description:"Conte sobre seu projeto ou objetivo.",
-prompt:"Gere ideias criativas e práticas para o objetivo abaixo. Explique como começar cada ideia, os recursos necessários e possíveis dificuldades. Meu objetivo:"
-},
-decisor:{
-title:"Decisor de tarefas",
-description:"Liste as opções ou tarefas que estão em sua mente.",
-prompt:"Analise as opções abaixo e ajude-me a decidir com critérios claros. Compare importância, urgência, esforço e benefícios. Não decida por mim: explique os prós e contras. Minhas opções:"
+const ASSISTENTES = [
+  { id:"organizador", ic:"🗓️", nome:"Organizador inteligente", desc:"Organiza estudos, tarefas e compromissos.",
+    ph:"Ex.: Tenho prova na sexta, trabalho até as 18h e quero malhar. Monte minha semana.",
+    ex:["Monte minha rotina de estudos","Organize minhas tarefas de hoje"],
+    sys:BASE+"Seu papel: organizar estudos, tarefas e compromissos. Entregue um plano em lista, com dias e horários sugeridos, na ordem de prioridade. Se faltar informação essencial, faça no máximo uma pergunta." },
+  { id:"respostas", ic:"💬", nome:"Respostas inteligentes", desc:"Ajuda a criar respostas para mensagens.",
+    ph:"Cole a mensagem que recebeu e diga o tom (educado, firme, simpático…).",
+    ex:["Responder cliente com educação","Recusar um convite sem ofender"],
+    sys:BASE+"Seu papel: escrever respostas prontas para mensagens (WhatsApp, e-mail, redes). Dê uma resposta principal pronta para copiar e, se útil, uma versão mais curta. Respeite o tom pedido." },
+  { id:"explicador", ic:"🧠", nome:"Explicador de assuntos", desc:"Explica conteúdos difíceis de maneira simples.",
+    ph:"Ex.: Explique o que é inflação como se eu tivesse 12 anos.",
+    ex:["Explique fotossíntese","Explique juros compostos"],
+    sys:BASE+"Seu papel: explicar assuntos difíceis com linguagem simples, usando um exemplo do dia a dia. Termine com um resumo de uma frase." },
+  { id:"ideias", ic:"💡", nome:"Gerador de ideias", desc:"Ajuda a desenvolver ideias e projetos.",
+    ph:"Ex.: Quero ganhar uma renda extra com o celular. Dê ideias.",
+    ex:["Ideias de nome para meu negócio","Ideias de conteúdo para Instagram"],
+    sys:BASE+"Seu papel: gerar ideias criativas e viáveis. Dê de 5 a 7 ideias numeradas, cada uma com uma linha de explicação e um primeiro passo simples." },
+  { id:"decisor", ic:"⚖️", nome:"Decisor de tarefas", desc:"Compara prioridades e ajuda na tomada de decisões.",
+    ph:"Ex.: Devo estudar ou terminar o trabalho hoje? Prazo do trabalho: amanhã.",
+    ex:["Comparar duas opções","O que devo fazer primeiro?"],
+    sys:BASE+"Seu papel: ajudar a decidir. Compare as opções com prós e contras curtos, considere urgência e importância, e termine com uma recomendação clara de qual escolher primeiro." }
+];
+
+const $ = id => document.getElementById(id);
+let engine = null, atual = null, historico = [], ocupado = false;
+
+// Lista de assistentes
+$("cards").innerHTML = ASSISTENTES.map(a =>
+  `<button class="card" data-id="${a.id}"><div class="ic">${a.ic}</div><div><strong>${a.nome}</strong><span>${a.desc}</span></div></button>`
+).join("");
+$("cards").addEventListener("click", e => {
+  const c = e.target.closest(".card"); if (c) abrir(c.dataset.id);
+});
+
+function abrir(id){
+  atual = ASSISTENTES.find(a => a.id === id);
+  historico = [];
+  $("home").style.display = "none";
+  $("chat").style.display = "flex";
+  $("ct").textContent = atual.ic + " " + atual.nome;
+  $("cd").textContent = atual.desc;
+  $("inp").placeholder = atual.ph;
+  $("msgs").innerHTML = "";
+  $("ex").innerHTML = atual.ex.map(t => `<button>${t}</button>`).join("");
+  add(engine ? "Pode escrever. Estou pronto." : "Toque em “Ativar a IA” no topo para começar.", "sys");
 }
+$("back").onclick = () => { $("chat").style.display = "none"; $("home").style.display = "block"; };
+$("ex").addEventListener("click", e => {
+  if (e.target.tagName === "BUTTON"){ $("inp").value = e.target.textContent; $("inp").focus(); }
+});
+
+function add(txt, tipo){
+  const d = document.createElement("div");
+  d.className = "m " + tipo; d.textContent = txt;
+  $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight;
+  return d;
+}
+
+// Carregar a IA
+$("load").onclick = async () => {
+  if (!("gpu" in navigator)){
+    $("status").innerHTML = "<strong>Seu navegador não tem WebGPU.</strong> Tente o Chrome atualizado, em um celular Android recente ou no computador.";
+    return;
+  }
+  $("load").disabled = true; $("bar").style.display = "block";
+  try{
+    engine = await webllm.CreateMLCEngine(MODEL, {
+      initProgressCallback: p => {
+        $("fill").style.width = Math.round((p.progress||0)*100) + "%";
+        $("status").textContent = p.text || "Carregando…";
+      }
+    });
+    $("bar").style.display = "none"; $("hint").style.display = "none";
+    $("status").innerHTML = "<strong>IA ativa.</strong> Escolha um assistente e comece.";
+    $("load").style.display = "none";
+    if (atual) add("IA pronta. Pode escrever.", "sys");
+  }catch(err){
+    console.error(err);
+    $("status").innerHTML = "<strong>Não foi possível carregar a IA.</strong> Verifique a conexão e o espaço livre no aparelho e tente de novo.";
+    $("load").disabled = false; $("load").textContent = "Tentar de novo"; $("bar").style.display = "none";
+  }
 };
-let selected="";
-function openTool(name){
-selected=name;
-document.getElementById("toolTitle").textContent=tools[name].title;
-document.getElementById("toolDescription").textContent=tools[name].description;
-document.getElementById("details").value="";
-document.getElementById("resultArea").style.display="none";
-document.getElementById("workspace").style.display="block";
-document.getElementById("workspace").scrollIntoView({behavior:"smooth"});
+
+// Enviar mensagem
+async function enviar(){
+  const t = $("inp").value.trim();
+  if (!t || ocupado) return;
+  if (!engine){ add("Ative a IA primeiro, no botão do topo da página.", "sys"); return; }
+  ocupado = true; $("send").disabled = true; $("inp").value = ""; $("ex").style.display = "none";
+  add(t, "u"); historico.push({role:"user", content:t});
+  const bolha = add("Pensando…", "a");
+  try{
+    const msgs = [{role:"system", content:atual.sys}, ...historico.slice(-8)];
+    const stream = await engine.chat.completions.create({messages:msgs, stream:true, temperature:0.6, max_tokens:600});
+    let resp = "";
+    for await (const ch of stream){
+      resp += ch.choices[0]?.delta?.content || "";
+      bolha.textContent = resp || "Pensando…";
+      $("msgs").scrollTop = $("msgs").scrollHeight;
+    }
+    historico.push({role:"assistant", content:resp});
+  }catch(err){
+    console.error(err);
+    bolha.textContent = "Algo deu errado ao responder. Tente enviar de novo.";
+  }
+  ocupado = false; $("send").disabled = false; $("inp").focus();
 }
-function generate(){
-const value=document.getElementById("details").value.trim();
-if(!value){alert("Escreva algumas informações primeiro.");return;}
-document.getElementById("result").value=tools[selected].prompt+"\n\n"+value+"\n\nResponda em português do Brasil, com clareza e de maneira prática.";
-document.getElementById("resultArea").style.display="block";
-}
-function copyPrompt(){
-const field=document.getElementById("result");
-field.select();
-field.setSelectionRange(0,99999);
-if(navigator.clipboard && window.isSecureContext){
-navigator.clipboard.writeText(field.value).then(()=>alert("Comando copiado!"));
-}else{
-document.execCommand("copy");
-alert("Comando copiado!");
-}
-}
-function closeTool(){
-document.getElementById("workspace").style.display="none";
-}
+$("send").onclick = enviar;
+$("inp").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); enviar(); }
+});
+$("inp").addEventListener("input", e => {
+  e.target.style.height = "auto"; e.target.style.height = Math.min(e.target.scrollHeight,140) + "px";
+});
 </script>
 </body>
-  </html>
-  
+</html>
