@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RESOLVE.AI 2.0 — IA local</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b14;color:#f5f5fa;font-family:Inter,Arial,sans-serif}
+header{padding:18px 6%;border-bottom:1px solid #25283a;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:22px;font-weight:800;letter-spacing:1px}.logo span{color:#8b5cf6}
+main{max-width:760px;margin:24px auto;padding:0 16px}
+h1{font-size:27px;margin:10px 0}.muted{color:#a8aabd;line-height:1.5}
+.panel{background:#121625;border:1px solid #292e43;border-radius:16px;padding:18px;margin:16px 0}
+button{background:#8b5cf6;color:white;border:0;padding:13px 16px;border-radius:10px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+#load{width:100%;margin-top:10px}
+progress{width:100%;height:12px;margin-top:12px;accent-color:#8b5cf6}
+#status{font-size:14px;color:#c7c9d8;margin-top:10px;white-space:pre-wrap}
+#chat{display:flex;flex-direction:column;gap:12px;min-height:150px;max-height:48vh;overflow:auto;padding:4px}
+.msg{padding:12px 14px;border-radius:13px;white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere}
+.user{background:#282044;align-self:flex-end;max-width:90%}
+.bot{background:#1a2030;align-self:flex-start;max-width:95%}
+textarea{width:100%;min-height:76px;background:#090d18;color:white;border:1px solid #353a50;border-radius:10px;padding:13px;font:inherit;resize:vertical}
+.row{display:flex;gap:9px;margin-top:10px}.row button{white-space:nowrap}
+.small{font-size:12px;color:#9298ad}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><div class="logo">RESOLVE<span>.AI</span></div><span class="small">Experimento 2.0</span></header>
+<main>
+<h1>Converse com a IA</h1>
+<p class="muted">Esta versão experimental executa um modelo diretamente no navegador, usando o processador gráfico do aparelho. Não usa chave de API nem cobra por mensagem.</p>
+
+<section class="panel">
+<strong>1. Preparar a inteligência artificial</strong>
+<p class="muted">Na primeira vez, o navegador precisa baixar os arquivos do modelo. Use Wi-Fi, mantenha esta página aberta e deixe o aparelho conectado à energia.</p>
+<button id="load">Carregar IA neste aparelho</button>
+<progress id="progress" max="100" value="0"></progress>
+<div id="status" role="status">Aguardando você iniciar.</div>
+</section>
+
+<section class="panel">
+<strong>2. Faça sua pergunta</strong>
+<div id="chat" aria-live="polite">
+<div class="msg bot">Olá! Quando a IA terminar de carregar, podemos conversar por aqui.</div>
+</div>
+<textarea id="question" placeholder="Digite sua pergunta..." disabled></textarea>
+<div class="row"><button id="send" disabled>Enviar mensagem</button><button id="clear" type="button" style="background:#292e43">Limpar conversa</button></div>
+</section>
+<p class="small">Aviso: é um teste. A compatibilidade e a velocidade variam conforme o celular, a memória disponível e o navegador. As mensagens são processadas localmente nesta página; o download inicial do modelo vem de servidores de distribuição.</p>
+</main>
+<script type="module">
+import { CreateMLCEngine } from "https://esm.run/@mlc-ai/web-llm";
+
+const MODEL = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
+const loadBtn = document.getElementById("load");
+const sendBtn = document.getElementById("send");
+const clearBtn = document.getElementById("clear");
+const question = document.getElementById("question");
+const chat = document.getElementById("chat");
+const status = document.getElementById("status");
+const progress = document.getElementById("progress");
+
+let engine = null;
+let history = [
+  { role: "system", content: "Você é o RESOLVE.AI, um assistente útil, claro e educado. Responda em português do Brasil, com linguagem simples, organizada e prática. Se não souber algo, diga isso com honestidade." }
+];
+
+function addMessage(text, role) {
+  const div = document.createElement("div");
+  div.className = "msg " + role;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+loadBtn.addEventListener("click", async () => {
+  loadBtn.disabled = true;
+  status.textContent = "Iniciando o motor de IA...";
+  try {
+    engine = await CreateMLCEngine(MODEL, {
+      initProgressCallback: (report) => {
+        const pct = Math.round((report.progress || 0) * 100);
+        progress.value = pct;
+        status.textContent = report.text || `Preparando modelo: ${pct}%`;
+      }
+    });
+    progress.value = 100;
+    status.textContent = "IA carregada! Pode enviar sua pergunta.";
+    question.disabled = false;
+    sendBtn.disabled = false;
+    loadBtn.textContent = "IA pronta neste aparelho";
+  } catch (err) {
+    status.textContent = "Não foi possível carregar a IA.\n" + (err?.message || String(err)) +
+      "\nTente novamente no Chrome atualizado, com espaço livre e conexão estável.";
+    loadBtn.disabled = false;
+    loadBtn.textContent = "Tentar carregar novamente";
+  }
+});
+
+async function sendMessage() {
+  const text = question.value.trim();
+  if (!text || !engine) return;
+  question.value = "";
+  addMessage(text, "user");
+  history.push({ role: "user", content: text });
+  const reply = addMessage("Pensando...", "bot");
+  sendBtn.disabled = true;
+  question.disabled = true;
+  try {
+    const chunks = await engine.chat.completions.create({
+      messages: history,
+      temperature: 0.7,
+      max_tokens: 450,
+      stream: true
+    });
+    let answer = "";
+    for await (const chunk of chunks) {
+      answer += chunk.choices?.[0]?.delta?.content || "";
+      reply.textContent = answer || "Pensando...";
+      chat.scrollTop = chat.scrollHeight;
+    }
+    history.push({ role: "assistant", content: answer });
+  } catch (err) {
+    reply.textContent = "Ocorreu um erro ao gerar a resposta: " + (err?.message || String(err));
+    history.pop();
+  } finally {
+    sendBtn.disabled = false;
+    question.disabled = false;
+    question.focus();
+  }
+}
+sendBtn.addEventListener("click", sendMessage);
+question.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+clearBtn.addEventListener("click", () => {
+  history = [history[0]];
+  chat.innerHTML = '<div class="msg bot">Conversa limpa. Pode começar de novo!</div>';
+});
+</script>
+</body>
+</html>
